@@ -8,12 +8,7 @@ from remote.colab_cli import ColabCLI
 class RuntimeManager:
     """Manage the lifecycle of a Google Colab runtime."""
 
-    def __init__(
-        self,
-        session_name: str = "ctesteval",
-        gpu: str | None = "T4",
-        cli: ColabCLI | None = None,
-    ):
+    def __init__(self, session_name: str = "ctesteval", gpu: str | None = "T4", cli: ColabCLI | None = None):
         self.session_name = session_name
         self.gpu = gpu
         self.cli = cli or ColabCLI()
@@ -23,9 +18,7 @@ class RuntimeManager:
         """Create a new Colab runtime."""
 
         if self._started:
-            raise RuntimeError(
-                "This RuntimeManager already started a session."
-            )
+            raise RuntimeError("This RuntimeManager already started a session.")
 
         output = self.cli.new_session(
             session=self.session_name,
@@ -51,10 +44,7 @@ class RuntimeManager:
             packages,
         )
 
-    def install_requirements(
-        self,
-        requirements_file: str | Path,
-    ) -> str:
+    def install_requirements(self, requirements_file: str | Path) -> str:
         """Install packages from a local requirements file."""
 
         self._require_started()
@@ -64,11 +54,7 @@ class RuntimeManager:
             requirements_file,
         )
 
-    def execute(
-        self,
-        script: str | Path,
-        timeout: int | None = None,
-    ) -> str:
+    def execute(self, script: str | Path, timeout: int | None = None) -> str:
         """Execute a local Python script remotely."""
 
         self._require_started()
@@ -79,11 +65,7 @@ class RuntimeManager:
             timeout=timeout,
         )
 
-    def upload(
-        self,
-        local_path: str | Path,
-        remote_path: str,
-    ) -> str:
+    def upload(self, local_path: str | Path, remote_path: str) -> str:
         """Upload a local file to Colab."""
 
         self._require_started()
@@ -94,11 +76,7 @@ class RuntimeManager:
             remote_path,
         )
 
-    def download(
-        self,
-        remote_path: str,
-        local_path: str | Path,
-    ) -> str:
+    def download(self, remote_path: str, local_path: str | Path) -> str:
         """Download a remote file."""
 
         self._require_started()
@@ -122,9 +100,7 @@ class RuntimeManager:
 
     def _require_started(self):
         if not self._started:
-            raise RuntimeError(
-                "No active runtime. Call start() first."
-            )
+            raise RuntimeError("No active runtime. Call start() first.")
 
     def __enter__(self):
         self.start()

@@ -14,25 +14,14 @@ class ColabCLIError(RuntimeError):
 class ColabCLI:
     """Python wrapper around the Google Colab CLI."""
 
-    def __init__(
-        self,
-        executable: str = "colab",
-        default_timeout: int = 3600,
-    ):
+    def __init__(self, executable: str = "colab", default_timeout: int = 3600):
         self.executable = executable
         self.default_timeout = default_timeout
 
         if shutil.which(self.executable) is None:
-            raise FileNotFoundError(
-                f"'{self.executable}' was not found. "
-                "Install Google Colab CLI first."
-            )
+            raise FileNotFoundError(f"'{self.executable}' was not found. Install Google Colab CLI first.")
 
-    def run(
-        self,
-        args: Sequence[str],
-        timeout: int | None = None,
-    ) -> subprocess.CompletedProcess[str]:
+    def run(self, args: Sequence[str], timeout: int | None = None) -> subprocess.CompletedProcess[str]:
         """Execute a Colab CLI command."""
 
         command = [self.executable, *map(str, args)]
@@ -46,9 +35,7 @@ class ColabCLI:
                 check=False,
             )
         except subprocess.TimeoutExpired as exc:
-            raise ColabCLIError(
-                f"Colab command timed out: {' '.join(command)}"
-            ) from exc
+            raise ColabCLIError(f"Colab command timed out: {' '.join(command)}") from exc
 
         if result.returncode != 0:
             raise ColabCLIError(
@@ -68,11 +55,7 @@ class ColabCLI:
         result = self.run(["sessions"])
         return result.stdout
 
-    def new_session(
-        self,
-        session: str,
-        gpu: str | None = "T4",
-    ) -> str:
+    def new_session(self, session: str, gpu: str | None = "T4") -> str:
         args = ["new", "-s", session]
 
         if gpu:
@@ -89,11 +72,7 @@ class ColabCLI:
         result = self.run(["stop", "-s", session])
         return result.stdout
 
-    def install(
-        self,
-        session: str,
-        packages: Sequence[str],
-    ) -> str:
+    def install(self, session: str, packages: Sequence[str]) -> str:
         if not packages:
             return ""
 
@@ -101,11 +80,7 @@ class ColabCLI:
         result = self.run(args)
         return result.stdout
 
-    def install_requirements(
-        self,
-        session: str,
-        requirements_file: str | Path,
-    ) -> str:
+    def install_requirements(self, session: str, requirements_file: str | Path) -> str:
         requirements_file = Path(requirements_file).resolve()
 
         if not requirements_file.is_file():
@@ -121,12 +96,7 @@ class ColabCLI:
 
         return result.stdout
 
-    def execute(
-        self,
-        session: str,
-        script: str | Path,
-        timeout: int | None = None,
-    ) -> str:
+    def execute(self, session: str, script: str | Path, timeout: int | None = None) -> str:
         script = Path(script).resolve()
 
         if not script.is_file():
@@ -139,12 +109,7 @@ class ColabCLI:
 
         return result.stdout
 
-    def upload(
-        self,
-        session: str,
-        local_path: str | Path,
-        remote_path: str,
-    ) -> str:
+    def upload(self, session: str, local_path: str | Path, remote_path: str) -> str:
         local_path = Path(local_path).resolve()
 
         if not local_path.exists():
@@ -160,12 +125,7 @@ class ColabCLI:
 
         return result.stdout
 
-    def download(
-        self,
-        session: str,
-        remote_path: str,
-        local_path: str | Path,
-    ) -> str:
+    def download(self, session: str, remote_path: str, local_path: str | Path) -> str:
         local_path = Path(local_path).resolve()
         local_path.parent.mkdir(parents=True, exist_ok=True)
 
